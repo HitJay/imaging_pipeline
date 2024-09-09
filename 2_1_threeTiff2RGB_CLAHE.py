@@ -3,8 +3,8 @@ import os
 import numpy as np
 
 # 指定TIFF所在文件夹和JPEG保存文件夹
-tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240703/projection/'
-jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240703/PRGB_CLAHE/'
+tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/projection/'
+jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/PRGB_CLAHE/'
 
 # 创建JPEG保存文件夹（如果不存在的话）
 if not os.path.exists(jpeg_output_folder):
@@ -36,7 +36,7 @@ for base_name, channels in file_groups.items():
         green_channel = cv2.imread(os.path.join(tiff_folder, channels[4]), cv2.IMREAD_GRAYSCALE)
 
         # 定义结构元素
-        kernel = np.ones((100,100),np.uint8)
+        kernel = np.ones((30,30),np.uint8)
         # 进行Top-Hat变换
         tophat_green_channel = cv2.morphologyEx(green_channel, cv2.MORPH_TOPHAT, kernel)
 
