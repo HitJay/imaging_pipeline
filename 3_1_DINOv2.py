@@ -6,9 +6,9 @@ import torch
 from transformers import AutoImageProcessor, AutoModel
 
 # 指定JPEG所在文件夹
-origin_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/PRGB/'
-# 创建保存CSV文件的目录
-output_folder =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/csv/'
+origin_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240703/PRGB_CLAHE/'
+output_folder =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20240703/csv/'
+file_name = r'240703_DINO2_CP_CLAHE_features.csv'
 
 os.makedirs(output_folder, exist_ok=True)
 device = torch.device('cuda' if torch.cuda.is_available() else "cpu")
@@ -20,7 +20,7 @@ print(model)
 
 
 # 创建CSV文件并写入特征数据
-csv_file_path = os.path.join(output_folder, 'DINO2_CP_features.csv')
+csv_file_path = os.path.join(output_folder, file_name)
 with open(csv_file_path, 'w', newline='') as csvfile:
     csvwriter = csv.writer(csvfile)
     header = ['Filename', 'Type'] + [f'DINO_Feature_{i}' for i in range(0, 384)]  # 768/384个特征for base or small
