@@ -5,8 +5,8 @@ from skimage import io
 from skimage.io import imsave
 from skimage import exposure
 
-images_path = r'/NNRCC_Image/raw_images/WGHA/WHGA_20240823_1/Images/'
-output_path = r'/NNRCC_Image/processed_data/WGHA/WHGA_20240823_1/projection/'
+images_path = r'/NNRCC_Image/raw_images/EQYU/20240909/Images/'
+output_path = r'/NNRCC_Image/processed_data/EQYU/EQYU_20240909/projection/'
 
 # 确定需要处理的p-channel数量
 n = 3  # 您可以根据需要修改这个值
@@ -22,7 +22,7 @@ for f in files:
     if f.endswith('.tiff'):
         # 去掉前缀 'p01', 'p02', ..., 'p0n'
         for i in range(1, n + 1):
-            f = f.replace(f'p0{i}', '')
+            f = f.replace(f'p0{i}', 'p01')
         unique_components.add(f)
         
 # 忽略低对比度图像警告
@@ -30,8 +30,8 @@ warnings.filterwarnings('ignore')
 
 # 遍历所有 unique_components
 for selected_component in unique_components:
-    # 生成 n 个图像文件名，将 '-' 分别替换为 'p01-', 'p02-', 'p03-' 等
-    image_files = [selected_component.replace('-', f'p0{i+1}-') for i in range(n)]
+    # 生成 n 个图像文件名，将 'p01-' 分别替换为 'p01-', 'p02-', 'p03-' 等
+    image_files = [selected_component.replace('p01-', f'p0{i+1}-') for i in range(n)]
     
     try:
         # 读取这些图像
