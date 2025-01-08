@@ -5,8 +5,10 @@ from skimage import io
 from skimage.io import imsave
 from skimage import exposure
 
-images_path = r'/NNRCC_Image/raw_images/EQYU/20240909/Images/'
-output_path = r'/NNRCC_Image/processed_data/EQYU/EQYU_20240909/projection/'
+#****************************************************************************
+images_path = r'/NNRCC_Image/raw_images/EQYU/EQYU_20241212_1/Images/'
+output_path = r'/NNRCC_Image/processed_data/EQYU/EQYU_20241212_1/projection/'
+#****************************************************************************
 
 # 确定需要处理的p-channel数量
 n = 3  # 您可以根据需要修改这个值
@@ -30,7 +32,7 @@ warnings.filterwarnings('ignore')
 
 # 遍历所有 unique_components
 for selected_component in unique_components:
-    # 生成 n 个图像文件名，将 'p01-' 分别替换为 'p01-', 'p02-', 'p03-' 等
+    # 生成 n 个图像文件名，将'p01-', 'p02-', 'p03-'替换为 'p01-'
     image_files = [selected_component.replace('p01-', f'p0{i+1}-') for i in range(n)]
     
     try:

@@ -2,9 +2,11 @@ import cv2
 import os
 import numpy as np
 
+#****************************************************************************
 # 指定TIFF所在文件夹和JPEG保存文件夹
-tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/projection/'
-jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/PRGB/'
+tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20241015_2/projection/'
+jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20241015_2/PRGB/'
+#****************************************************************************
 
 # 创建JPEG保存文件夹（如果不存在的话）
 if not os.path.exists(jpeg_output_folder):
@@ -45,6 +47,7 @@ for base_name, channels in file_groups.items():
         
         # 保存为JPEG文件
         output_filename = os.path.join(jpeg_output_folder, f"{base_name}.jpg")
+        print(output_filename)
         cv2.imwrite(output_filename, rgb_image)
 
 print("TIFF to JPEG conversion completed.")

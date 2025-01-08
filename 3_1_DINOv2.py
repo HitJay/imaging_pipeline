@@ -5,10 +5,12 @@ import csv
 import torch
 from transformers import AutoImageProcessor, AutoModel
 
+#****************************************************************************
 # 指定JPEG所在文件夹
-origin_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240703/PRGB_CLAHE/'
-output_folder =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20240703/csv/'
-file_name = r'240703_DINO2_CP_CLAHE_features.csv'
+origin_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240603_1/jpg/'
+output_folder =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20240603_1/csv/'
+file_name = r'240603_DINO2_features.csv'
+#****************************************************************************
 
 os.makedirs(output_folder, exist_ok=True)
 device = torch.device('cuda' if torch.cuda.is_available() else "cpu")
@@ -29,6 +31,7 @@ with open(csv_file_path, 'w', newline='') as csvfile:
     for root, dirs, files in os.walk(origin_path):
         for file in files:
             if file.endswith('.jpg'):
+                print(file)
                 # 提取类型描述
                 type_description = os.path.basename(root)
 
@@ -49,5 +52,5 @@ with open(csv_file_path, 'w', newline='') as csvfile:
 
                 # 将文件名、类型描述和特征写入CSV文件
                 row = [file, type_description] + image_features.squeeze().tolist()
-                print(file)
+                # print(file)
                 csvwriter.writerow(row)

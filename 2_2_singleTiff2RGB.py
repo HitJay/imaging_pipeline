@@ -1,9 +1,11 @@
 import cv2
 import os
 
+#****************************************************************************
 # 指定TIFF所在文件夹和JPEG保存文件夹
-tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/projection/'
-jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240718/RGB/'
+tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240603_1/projection/'
+jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240603_1/jpg/'
+#****************************************************************************
 
 # 创建JPEG保存文件夹（如果不存在的话）
 if not os.path.exists(jpeg_output_folder):
@@ -35,4 +37,4 @@ for tiff_file in tiff_files:
 
     # 保存G通道为JPEG文件到新的文件夹
     cv2.imwrite(os.path.join(jpeg_output_folder, output_filename), rgb_image)
-    print('writing:',os.path.join(jpeg_output_folder, output_filename)
+    print('writing:',os.path.join(jpeg_output_folder, output_filename))
