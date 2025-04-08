@@ -16,16 +16,15 @@ os.makedirs(output_folder, exist_ok=True)
 device = torch.device('cuda' if torch.cuda.is_available() else "cpu")
 print(device)
 
-processor = AutoImageProcessor.from_pretrained('facebook/dinov2-giant') ## base/small/giant
-model = AutoModel.from_pretrained('facebook/dinov2-giant').to(device) ## base/small/giant
+processor = AutoImageProcessor.from_pretrained('facebook/dinov2-giant')
+model = AutoModel.from_pretrained('facebook/dinov2-giant').to(device)
 print(model)
-
 
 # 创建CSV文件并写入特征数据
 csv_file_path = os.path.join(output_folder, file_name)
 with open(csv_file_path, 'w', newline='') as csvfile:
     csvwriter = csv.writer(csvfile)
-    header = ['Filename', 'Type'] + [f'DINO_Feature_{i}' for i in range(0, 1536)]  # 1536/768/384个特征for giant base or small
+    header = ['Filename', 'Type'] + [f'DINO_Feature_{i}' for i in range(0, 1536)]  # 1536/1024/768/384个特征for giant/large/base/small
     csvwriter.writerow(header)  # 写入CSV文件头部
 
     for root, dirs, files in os.walk(origin_path):
