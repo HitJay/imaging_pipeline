@@ -3,8 +3,8 @@ import os
 
 #****************************************************************************
 # 指定TIFF所在文件夹和JPEG保存文件夹
-tiff_folder = r'/NNRCC_Image/processed_data/EJNH/240709_L032521B_Stimulated/projection/'
-jpeg_output_folder = r'/NNRCC_Image/processed_dataEJNH/240709_L032521B_Stimulated/jpg/'
+tiff_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_2/projection/'
+jpeg_output_folder = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_2/jpg/'
 #****************************************************************************
 
 # 创建JPEG保存文件夹（如果不存在的话）

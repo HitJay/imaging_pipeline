@@ -7,9 +7,9 @@ from transformers import AutoImageProcessor, AutoModel
 
 #****************************************************************************
 # 指定JPEG所在文件夹
-origin_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20240520_1/jpg/'
-output_folder =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20240520_1/csv/'
-file_name = r'240520_DINO2_features_giant.csv'
+origin_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250304_1/jpg/'
+output_folder =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250304_1/csv/'
+file_name = r'250304_1_DINO2_features_giant.csv'
 #****************************************************************************
 
 os.makedirs(output_folder, exist_ok=True)
