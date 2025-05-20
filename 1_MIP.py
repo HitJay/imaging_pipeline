@@ -6,12 +6,12 @@ from skimage.io import imsave
 from skimage import exposure
 
 #****************************************************************************
-images_path = r'/NNRCC_Image/raw_images/UHYG/UHYG_20250512_2/Images/'
-output_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_2/projection/'
+images_path = r'/NNRCC_Image/raw_images/EJNH/EJNH_20240709_2/Images/'
+output_path = r'/NNRCC_Image/processed_data/EJNH/EJNH_20240709_2/projection/'
 #****************************************************************************
 
 # 确定需要处理的p-channel数量
-n = 3  # 您可以根据需要修改这个值
+n = 4  # 您可以根据需要修改这个值
 
 # 确保输出目录存在
 os.makedirs(output_path, exist_ok=True)
@@ -30,8 +30,11 @@ for f in files:
 # 忽略低对比度图像警告
 warnings.filterwarnings('ignore')
 
+# 对 unique_components 进行排序
+sorted_components = sorted(unique_components)
+
 # 遍历所有 unique_components
-for selected_component in unique_components:
+for selected_component in sorted_components:
     # 生成 n 个图像文件名，将'p01-', 'p02-', 'p03-'替换为 'p01-'
     image_files = [selected_component.replace('p01-', f'p0{i+1}-') for i in range(n)]
     
