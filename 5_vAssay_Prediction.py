@@ -2,22 +2,28 @@ import numpy as np
 import pandas as pd
 import joblib
 from scipy.stats import spearmanr, pearsonr
-import scienceplots
+# import scienceplots
 import matplotlib.pyplot as plt
 
 # Define file paths
 file_paths = {
     'C14': {
-        'input': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_1/csv/250512_1_DINO2_features_C14_ID_aggre.csv',
-        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_1/csv/250512_1_vAssay_readout_C14.csv',
+        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_DINO2_features_C14_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_vAssay_readout_C14.csv',
         'model_MB': r'./weights/tabpfn_MB_C14_v1.pkl',
         'model_AUC': r'./weights/tabpfn_AUC_C14_v1.pkl'
     },
     'C1': {
-        'input': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_1/csv/250512_1_DINO2_features_C1_ID_aggre.csv',
-        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_1/csv/250512_1_vAssay_readout_C1.csv',
+        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_DINO2_features_C1_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_vAssay_readout_C1.csv',
         'model_MB': r'./weights/tabpfn_MB_C1_v1.pkl',
         'model_AUC': r'./weights/tabpfn_AUC_C1_v1.pkl'
+    },
+    'C12': {
+        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250411_2/csv/250411_2_DINO2_features_C12_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250411_2/csv/250411_2_vAssay_readout_C12.csv',
+        'model_MB': r'./weights/tabpfn_MB_C12_v1.pkl',
+        'model_AUC': r'./weights/tabpfn_AUC_C12_v1.pkl'
     }
 }
 
@@ -78,5 +84,6 @@ def process_data(key):
     print(stats_AUC)
 
 # Process both data sets
-process_data('C14')
-process_data('C1')
+# process_data('C14')
+process_data('C12')
+# process_data('C1')
