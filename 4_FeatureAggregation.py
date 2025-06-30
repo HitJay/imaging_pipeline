@@ -2,6 +2,13 @@ import pandas as pd
 import re
 import os
 
+#****************************************************************************
+# Define hyper-parameter
+input_file =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/csv/UHYG_20250624_3_DINO2_features.csv'
+output_file = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/csv/UHYG_20250624_3_DINO2_features_C1_ID.csv'
+channel = [1]
+#****************************************************************************
+
 def load_data(input_file):
     """Load data from a CSV file."""
     return pd.read_csv(input_file)
@@ -77,10 +84,6 @@ def aggregate_data(input_file, output_file, channel):
     return averaged_data
 
 if __name__ == "__main__":
-    # Define file paths
-    input_file =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_2/csv/250512_2_DINO2_features.csv'
-    output_file = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250512_2/csv/250512_2_DINO2_features_C14_ID.csv'
-    channel = [1,4]
     
     # Process the data
     processed_file = reID(input_file, output_file)

@@ -6,12 +6,12 @@ from skimage.io import imsave
 from skimage import exposure
 
 #****************************************************************************
-images_path = r'/NNRCC_Image/raw_images/EJNH/EJNH_20240709_2/Images/'
-output_path = r'/NNRCC_Image/processed_data/EJNH/EJNH_20240709_2/projection/'
+images_path = r'/NNRCC_Image/raw_images/UHYG/UHYG_20250624_3/Images/'
+output_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/projection/'
 #****************************************************************************
 
 # 确定需要处理的p-channel数量
-n = 4  # 您可以根据需要修改这个值
+n = 3
 
 # 确保输出目录存在
 os.makedirs(output_path, exist_ok=True)
