@@ -8,22 +8,28 @@ import matplotlib.pyplot as plt
 # Define file paths
 file_paths = {
     'C1': {
-        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/csv/UHYG_20250624_3_DINO2_features_C1_ID_aggre.csv',
-        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/csv/UHYG_20250624_3_vAssay_readout_C1.csv',
+        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/csv/UHYG_20250714_3_DINO2_features_C1_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/csv/UHYG_20250714_3_vAssay_readout_C1.csv',
         'model_MB': r'./weights/tabpfn_MB_C1_v1.pkl',
         'model_AUC': r'./weights/tabpfn_AUC_C1_v1.pkl'
     },
     'C12': {
-        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250411_2/csv/250411_2_DINO2_features_C12_ID_aggre.csv',
-        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250411_2/csv/250411_2_vAssay_readout_C12.csv',
+        'input':  r'/NNRCC_Image/processed_data/ILYH/ILYH_20250711_3/csv/ILYH_20250711_3_DINO2_features_C12_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/ILYH/ILYH_20250711_3/csv/ILYH_20250711_3_vAssay_readout_C12.csv',
         'model_MB': r'./weights/tabpfn_MB_C12_v1.pkl',
         'model_AUC': r'./weights/tabpfn_AUC_C12_v1.pkl'
     },
     'C14': {
-    'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_DINO2_features_C14_ID_aggre.csv',
-    'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_vAssay_readout_C14.csv',
-    'model_MB': r'./weights/tabpfn_MB_C14_v1.pkl',
-    'model_AUC': r'./weights/tabpfn_AUC_C14_v1.pkl'
+        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_DINO2_features_C14_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250516_3/csv/250516_3_vAssay_readout_C14.csv',
+        'model_MB': r'./weights/tabpfn_MB_C14_v1.pkl',
+        'model_AUC': r'./weights/tabpfn_AUC_C14_v1.pkl'
+    },
+    'C24': {
+        'input':  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/csv/UHYG_20250714_3_DINO2_features_C24_ID_aggre.csv',
+        'output': r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/csv/UHYG_20250714_3_vAssay_readout_C24.csv',
+        'model_MB': r'./weights/tabpfn_MB_C24_v1.pkl',
+        'model_AUC': r'./weights/tabpfn_AUC_C24_v1.pkl'
     },
 }
 
@@ -87,5 +93,5 @@ def process_data(key):
 process_data('C1')
 # process_data('C12')
 # process_data('C14')
-
+process_data('C24')
 

@@ -4,9 +4,9 @@ import os
 
 #****************************************************************************
 # Define hyper-parameter
-input_file =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/csv/UHYG_20250624_3_DINO2_features.csv'
-output_file = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/csv/UHYG_20250624_3_DINO2_features_C1_ID.csv'
-channel = [1]
+input_file =  r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/csv/UHYG_20250714_3_DINO2_features.csv'
+output_file = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/csv/UHYG_20250714_3_DINO2_features_C24_ID.csv'
+channel = [2,4]
 #****************************************************************************
 
 def load_data(input_file):

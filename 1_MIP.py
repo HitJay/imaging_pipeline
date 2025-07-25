@@ -6,8 +6,8 @@ from skimage.io import imsave
 from skimage import exposure
 
 #****************************************************************************
-images_path = r'/NNRCC_Image/raw_images/UHYG/UHYG_20250624_3/Images/'
-output_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250624_3/projection/'
+images_path = r'/NNRCC_Image/raw_images/UHYG/UHYG_20250714_3/Images/'
+output_path = r'/NNRCC_Image/processed_data/UHYG/UHYG_20250714_3/projection/'
 #****************************************************************************
 
 # 确定需要处理的p-channel数量
