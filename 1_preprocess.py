@@ -21,6 +21,9 @@ def maximum_intensity_projection(raw_images_path, output_proj_path, n_channels=3
         output_proj_path: MIP结果保存路径
         n_channels: 通道数量，默认3
     """
+    # 打印当前使用的通道数
+    print(f"\n【MIP处理】当前设置的通道数量: {n_channels}")
+    
     # 忽略低对比度图像警告
     warnings.filterwarnings('ignore')
     
@@ -45,7 +48,7 @@ def maximum_intensity_projection(raw_images_path, output_proj_path, n_channels=3
     # 排序以保证处理顺序一致
     sorted_components = sorted(unique_components)
     total = len(sorted_components)
-    print(f"找到 {total} 组图像需要进行MIP处理")
+    print(f"找到 {total} 组图像需要进行MIP处理 (每组包含 {n_channels} 个通道)")
     
     # 处理每组图像
     for idx, selected_component in enumerate(sorted_components, 1):
@@ -139,6 +142,14 @@ def main():
     
     args = parser.parse_args()
     
+    # 打印核心参数信息
+    print("="*60)
+    print("图像批处理工具 - 参数配置")
+    print("="*60)
+    print(f"原始图像根文件夹: {args.folder}")
+    print(f"通道数量 (-n/--channels): {args.channels}")
+    print("="*60)
+    
     # 定义路径结构
     root_folder = args.folder
     raw_images_path = os.path.join(root_folder, 'Images')
@@ -146,26 +157,33 @@ def main():
     proj_path = os.path.join(output_root, 'projection')
     jpg_path = os.path.join(output_root, 'jpg')
     
+    # 打印路径信息
+    print(f"\n自动推导的路径:")
+    print(f"  - 原始图像路径: {raw_images_path}")
+    print(f"  - MIP结果路径: {proj_path}")
+    print(f"  - JPG结果路径: {jpg_path}")
+    
     # 验证原始图像文件夹是否存在
     if not os.path.exists(raw_images_path):
-        print(f"错误: 原始图像文件夹不存在 - {raw_images_path}")
+        print(f"\n错误: 原始图像文件夹不存在 - {raw_images_path}")
         return
     
-    print("="*50)
+    print("\n" + "="*60)
     print("开始执行最大密度投影(MIP)")
-    print("="*50)
+    print("="*60)
     maximum_intensity_projection(raw_images_path, proj_path, args.channels)
     
-    print("\n" + "="*50)
+    print("\n" + "="*60)
     print("开始转换TIFF到JPG")
-    print("="*50)
+    print("="*60)
     convert_tiff_to_jpg(proj_path, jpg_path)
     
-    print("\n" + "="*50)
+    print("\n" + "="*60)
     print("所有处理完成！")
     print(f"MIP结果路径: {proj_path}")
     print(f"JPG结果路径: {jpg_path}")
-    print("="*50)
+    print(f"本次处理使用的通道数量: {args.channels}")
+    print("="*60)
 
 if __name__ == "__main__":
     main()
