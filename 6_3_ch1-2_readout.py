@@ -187,7 +187,7 @@ if __name__=='__main__':
     parent_directory = os.path.dirname(folder_path)
     
     # Set output_path to be the parent_directory with '/mask' subdirectory
-    output_path = os.path.join(parent_directory, 'mask')
+    output_path = os.path.join(parent_directory, '../mask')
     
     # Print the input folder path and output path for confirmation
     print('Input folder path:', folder_path)
