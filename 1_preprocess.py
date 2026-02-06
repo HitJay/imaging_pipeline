@@ -133,57 +133,54 @@ def convert_tiff_to_jpg(tiff_folder, jpeg_output_folder):
             print(f"错误: 转换 {tiff_file} 时出错 - {e}")
 
 def main():
-    # 设置命令行参数解析
-    parser = argparse.ArgumentParser(description='图像批处理工具：MIP投影 + TIFF转JPG')
+    # 极简版命令行参数解析：仅保留核心的-f/--folder
+    parser = argparse.ArgumentParser(description='图像批处理工具：MIP投影 + TIFF转JPG（极简版）')
+    # -f 直接传入图像所在的文件夹路径，必填
     parser.add_argument('-f', '--folder', required=True, 
-                        help='原始图像根文件夹路径 (例如: /NNRCC_Image/raw_images/UHYG/UHYG_20260126_1/)')
+                        help='原始TIFF图像所在的文件夹路径（例如: /data/raw_tiff/）')
+    # 通道数保留可选参数，不影响核心使用
     parser.add_argument('-n', '--channels', type=int, default=3, 
-                        help='通道数量，默认3')
+                        help='通道数量，默认3（不影响基础MIP功能）')
     
     args = parser.parse_args()
-    
-    # 打印核心参数信息
+    raw_images_path = args.folder  # 直接使用-f传入的路径作为原始图像路径
+    # 输出路径：在原始图像文件夹同级创建processed_data，包含projection和jpg子文件夹
+    output_root = os.path.join(os.path.dirname(raw_images_path), 'processed_data')
+    proj_path = os.path.join(output_root, 'projection')  # MIP投影TIFF保存路径
+    jpg_path = os.path.join(output_root, 'jpg')          # 转换后的JPG保存路径
+
+    # 打印核心信息
     print("="*60)
-    print("图像批处理工具 - 参数配置")
+    print("图像批处理工具 - 极简版")
     print("="*60)
-    print(f"原始图像根文件夹: {args.folder}")
-    print(f"通道数量 (-n/--channels): {args.channels}")
-    print("="*60)
-    
-    # 定义路径结构
-    root_folder = args.folder
-    raw_images_path = os.path.join(root_folder, 'Images')
-    output_root = root_folder.replace('raw_images', 'processed_data')
-    proj_path = os.path.join(output_root, 'projection')
-    jpg_path = os.path.join(output_root, 'jpg')
-    
-    # 打印路径信息
-    print(f"\n自动推导的路径:")
-    print(f"  - 原始图像路径: {raw_images_path}")
-    print(f"  - MIP结果路径: {proj_path}")
-    print(f"  - JPG结果路径: {jpg_path}")
-    
-    # 验证原始图像文件夹是否存在
-    if not os.path.exists(raw_images_path):
-        print(f"\n错误: 原始图像文件夹不存在 - {raw_images_path}")
-        return
-    
-    print("\n" + "="*60)
-    print("开始执行最大密度投影(MIP)")
-    print("="*60)
-    maximum_intensity_projection(raw_images_path, proj_path, args.channels)
-    
-    print("\n" + "="*60)
-    print("开始转换TIFF到JPG")
-    print("="*60)
-    convert_tiff_to_jpg(proj_path, jpg_path)
-    
-    print("\n" + "="*60)
-    print("所有处理完成！")
-    print(f"MIP结果路径: {proj_path}")
-    print(f"JPG结果路径: {jpg_path}")
-    print(f"本次处理使用的通道数量: {args.channels}")
+    print(f"原始图像文件夹: {raw_images_path}")
+    print(f"MIP投影保存路径: {proj_path}")
+    print(f"JPG保存路径: {jpg_path}")
+    print(f"通道数量: {args.channels}")
     print("="*60)
 
+    # 验证原始文件夹是否存在
+    if not os.path.exists(raw_images_path):
+        print(f"\n❌ 错误：原始图像文件夹不存在 → {raw_images_path}")
+        return
+
+    # 执行MIP投影
+    print("\n📌 开始执行最大密度投影(MIP)")
+    maximum_intensity_projection(raw_images_path, proj_path, args.channels)
+
+    # 执行TIFF转JPG
+    print("\n📌 开始执行TIFF转JPG")
+    convert_tiff_to_jpg(proj_path, jpg_path)
+
+    # 处理完成
+    print("\n" + "="*60)
+    print("🎉 所有处理完成！")
+    print(f"📁 MIP投影结果: {proj_path}")
+    print(f"📁 JPG转换结果: {jpg_path}")
+    print("="*60)
+
+
 if __name__ == "__main__":
+    # 解决PIL大图像警告
+    Image.MAX_IMAGE_PIXELS = None
     main()
