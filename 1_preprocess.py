@@ -36,13 +36,12 @@ def maximum_intensity_projection(raw_images_path, output_proj_path, n_channels=3
         print(f"警告: 在 {raw_images_path} 中未找到TIFF文件")
         return
     
-    # 提取唯一的文件组件
+    # 提取唯一的文件组件（适配p01/p02/p10等格式）
     unique_components = set()
     for f in files:
-        # 统一替换所有p0x为p01，用于分组
-        normalized_name = f
-        for i in range(1, n_channels + 1):
-            normalized_name = normalized_name.replace(f'p0{i}', 'p01')
+        import re
+        # 正则匹配 p+0-1位前缀+1-2位数字+-（覆盖p01-/p10-/p1-等格式），统一替换为p01-
+        normalized_name = re.sub(r'p0*(\d{1,2})-', 'p01-', f)
         unique_components.add(normalized_name)
     
     # 排序以保证处理顺序一致
@@ -53,11 +52,13 @@ def maximum_intensity_projection(raw_images_path, output_proj_path, n_channels=3
     # 处理每组图像
     for idx, selected_component in enumerate(sorted_components, 1):
         try:
-            # 生成对应通道的文件名
-            image_files = [
-                selected_component.replace('p01-', f'p0{i+1}-') 
-                for i in range(n_channels)
-            ]
+            # 生成对应通道的文件名（补0规则：1位数字补0，2位数字不补）
+            image_files = []
+            for i in range(1, n_channels + 1):
+                # 格式化通道号：1→01，2→02，10→10
+                channel_str = f"p{i:02d}-" if i < 10 else f"p{i}-"
+                img_file = selected_component.replace('p01-', channel_str)
+                image_files.append(img_file)
             
             # 检查文件是否存在
             full_paths = []
@@ -133,12 +134,12 @@ def convert_tiff_to_jpg(tiff_folder, jpeg_output_folder):
             print(f"错误: 转换 {tiff_file} 时出错 - {e}")
 
 def main():
-    # 设置命令行参数解析
+    # 设置命令行参数解析（-n改为-p）
     parser = argparse.ArgumentParser(description='图像批处理工具：MIP投影 + TIFF转JPG')
     parser.add_argument('-f', '--folder', required=True, 
                         help='原始图像根文件夹路径 (例如: /NNRCC_Image/raw_images/UHYG/UHYG_20260126_1/)')
-    parser.add_argument('-n', '--channels', type=int, default=3, 
-                        help='通道数量，默认3')
+    parser.add_argument('-p', '--planes', type=int, default=3,  # 改为-p/--planes
+                        help='通道/平面数量，默认3')
     
     args = parser.parse_args()
     
@@ -147,7 +148,7 @@ def main():
     print("图像批处理工具 - 参数配置")
     print("="*60)
     print(f"原始图像根文件夹: {args.folder}")
-    print(f"通道数量 (-n/--channels): {args.channels}")
+    print(f"通道/平面数量 (-p/--planes): {args.planes}")  # 对应修改提示文字
     print("="*60)
     
     # 定义路径结构
@@ -171,7 +172,8 @@ def main():
     print("\n" + "="*60)
     print("开始执行最大密度投影(MIP)")
     print("="*60)
-    maximum_intensity_projection(raw_images_path, proj_path, args.channels)
+    # 传入修改后的参数args.planes
+    maximum_intensity_projection(raw_images_path, proj_path, args.planes)
     
     print("\n" + "="*60)
     print("开始转换TIFF到JPG")
@@ -182,7 +184,7 @@ def main():
     print("所有处理完成！")
     print(f"MIP结果路径: {proj_path}")
     print(f"JPG结果路径: {jpg_path}")
-    print(f"本次处理使用的通道数量: {args.channels}")
+    print(f"本次处理使用的通道/平面数量: {args.planes}")
     print("="*60)
 
 if __name__ == "__main__":
