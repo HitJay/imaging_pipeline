@@ -44,7 +44,10 @@ def init_cellpose_model(gpu=True):
     """初始化Cellpose模型，增加错误处理"""
     try:
         device = torch.device(f"cuda:{CONFIG['GPU_DEVICE_ID']}" if gpu and torch.cuda.is_available() else "cpu")
-        model = models.Cellpose(gpu=gpu, model_type='nuclei', device=device)
+        if hasattr(models, "Cellpose"):
+            model = models.Cellpose(gpu=gpu, model_type='nuclei', device=device)
+        else:
+            model = models.CellposeModel(gpu=gpu, model_type='nuclei', device=device)
         logging.info(f"Cellpose模型初始化成功，使用设备: {device}")
         return model
     except Exception as e:
@@ -98,7 +101,8 @@ def perform_nuclei_segmentation_and_get_count(image_path, model, save_mask=False
         chan = [0, 0]  # grayscale for nucleus
         
         # 执行分割
-        masks, _, _, _ = model.eval([img], diameter=CONFIG["CELLPOSE_DIAMETER"], channels=chan)
+        eval_result = model.eval([img], diameter=CONFIG["CELLPOSE_DIAMETER"], channels=chan)
+        masks = eval_result[0]
         
         # 可选：保存nuclei mask图像
         if save_mask and mask_root_dir is not None:

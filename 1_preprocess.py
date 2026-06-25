@@ -3,9 +3,9 @@ import argparse
 import warnings
 import numpy as np
 import cv2
-from skimage import io
-from skimage.io import imsave
-from skimage import exposure
+
+if hasattr(cv2, "setLogLevel"):
+    cv2.setLogLevel(0)
 
 def create_directory(dir_path):
     """创建目录（如果不存在）"""
@@ -69,12 +69,18 @@ def maximum_intensity_projection(raw_images_path, output_proj_path, n_channels=3
                 full_paths.append(full_path)
             
             # 读取图像并执行MIP
-            images = [io.imread(path) for path in full_paths]
-            max_projection = np.max(images, axis=0)
+            images = []
+            for path in full_paths:
+                image = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+                if image is None:
+                    raise ValueError(f"无法读取图像: {path}")
+                images.append(image)
+            max_projection = np.max(np.stack(images, axis=0), axis=0)
             
             # 保存结果
             output_file = os.path.join(output_proj_path, selected_component)
-            imsave(output_file, max_projection)
+            if not cv2.imwrite(output_file, max_projection):
+                raise ValueError(f"无法保存图像: {output_file}")
             
             print(f"[{idx}/{total}] MIP完成: {selected_component}")
             
@@ -138,6 +144,8 @@ def main():
     parser = argparse.ArgumentParser(description='图像批处理工具：MIP投影 + TIFF转JPG')
     parser.add_argument('-f', '--folder', required=True, 
                         help='原始图像根文件夹路径 (例如: /NNRCC_Image/raw_images/UHYG/UHYG_20260126_1/)')
+    parser.add_argument('-o', '--output-folder', default=None,
+                        help='处理结果根文件夹路径；默认由 raw_images 路径自动替换为 processed_data')
     parser.add_argument('-p', '--planes', type=int, default=3,  # 改为-p/--planes
                         help='通道/平面数量，默认3')
     
@@ -148,13 +156,15 @@ def main():
     print("图像批处理工具 - 参数配置")
     print("="*60)
     print(f"原始图像根文件夹: {args.folder}")
+    if args.output_folder:
+        print(f"处理结果根文件夹: {args.output_folder}")
     print(f"通道/平面数量 (-p/--planes): {args.planes}")  # 对应修改提示文字
     print("="*60)
     
     # 定义路径结构
     root_folder = args.folder
     raw_images_path = os.path.join(root_folder, 'Images')
-    output_root = root_folder.replace('raw_images', 'processed_data')
+    output_root = args.output_folder if args.output_folder else root_folder.replace('raw_images', 'processed_data')
     proj_path = os.path.join(output_root, 'projection')
     jpg_path = os.path.join(output_root, 'jpg')
     
