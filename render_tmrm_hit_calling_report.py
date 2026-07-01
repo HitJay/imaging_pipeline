@@ -1,3 +1,4 @@
+import argparse
 import base64
 import html
 import shutil
@@ -10,6 +11,8 @@ import pandas as pd
 QC_DIR = Path("/NNRCC_Image/processed_data/UHYG/20260622-HepG2_QC")
 OUT_DIR = Path("/NNRCC_Image/processed_data/UHYG/20260622-HepG2_hit_calling")
 REPORT = OUT_DIR / "hit_calling_report.html"
+REPORT_TITLE = "UHYG 20260622 HepG2 TMRM Hit Calling"
+BATCHES = ["UHYG_20260622_1", "UHYG_20260622_2"]
 PRIMARY = "ch2_intensity_cell_count_ratio"
 PCT = f"{PRIMARY}_pct_vs_ntc"
 SSMD = f"{PRIMARY}_ssmd_vs_ntc"
@@ -69,7 +72,14 @@ def load_inputs():
     controls = pd.read_csv(QC_DIR / "positive_controls_primary_tmrm_effects.csv")
     effects = pd.read_csv(QC_DIR / "layout_condition_effect_vs_ntc.csv")
     readout_stats = pd.read_csv(QC_DIR / "readout_field_metric_statistics.csv")
-    plate_shift = pd.read_csv(QC_DIR / "plate_median_comparison.csv").rename(columns={"Unnamed: 0": "metric"})
+    plate_shift_path = QC_DIR / "plate_median_comparison.csv"
+    if plate_shift_path.exists():
+        plate_shift = pd.read_csv(plate_shift_path).rename(columns={"Unnamed: 0": "metric"})
+    else:
+        med = readout_stats.pivot_table(index="metric", columns="batch", values="median", aggfunc="first")
+        plate_shift = med.reset_index()
+        if len(BATCHES) >= 2 and all(batch in med.columns for batch in BATCHES[:2]):
+            plate_shift["plate2_vs_plate1_pct"] = (med[BATCHES[1]].to_numpy() / med[BATCHES[0]].to_numpy() - 1) * 100
     conclusions = pd.read_csv(QC_DIR / "qc_conclusions.csv")
     return test, controls, effects, readout_stats, plate_shift, conclusions
 
@@ -94,6 +104,12 @@ def hit_direction(row):
     return "neutral"
 
 
+def summarize_effects(df, label_col="condition_1"):
+    if df.empty:
+        return "none"
+    return ", ".join(f"{row.batch}: {row[label_col]} ({row[PCT]:+.1f}%)" for _, row in df.sort_values(["batch", label_col]).iterrows())
+
+
 def build_hit_tables(test, controls):
     calls = test.copy()
     calls["hit_call"] = calls.apply(classify_hit, axis=1)
@@ -110,14 +126,7 @@ def build_hit_tables(test, controls):
 
     control_summary = controls.copy()
     control_summary["direction"] = control_summary.apply(hit_direction, axis=1)
-    control_summary["expected_note"] = control_summary["condition_1"].map(
-        {
-            "BAM15_10uM": "expected decrease",
-            "MK8722_100uM": "expected increase",
-            "PSMC3": "direction inconsistent in this batch",
-            "ATP5B": "supporting positive siRNA control",
-        }
-    ).fillna("control")
+    control_summary["expected_note"] = "positive siRNA control"
     control_summary["abs_pct_vs_ntc"] = control_summary[PCT].abs()
     control_summary = control_summary.sort_values(["batch", "abs_pct_vs_ntc"], ascending=[True, False])
     return calls, primary, watchlist, control_summary
@@ -129,20 +138,22 @@ def key_readout_stats(readout_stats):
     return readout_stats[readout_stats["metric"].isin(key_metrics)][cols].copy()
 
 
-def hit_calling_conclusions(primary, watchlist, controls, readout_stats):
+def hit_calling_conclusions(primary, watchlist, controls, readout_stats, effects):
     def names(df, batch, call):
         part = df[df["batch"].eq(batch) & df["hit_call"].eq(call)]
         return ", ".join(part["condition_1"].astype(str)) or "none"
 
-    plate1_down = names(primary, "UHYG_20260622_1", "Primary decrease")
-    plate1_up = names(primary, "UHYG_20260622_1", "Primary increase")
-    plate2_down = names(primary, "UHYG_20260622_2", "Primary decrease")
-    plate2_up = names(primary, "UHYG_20260622_2", "Primary increase")
+    plate1_down = names(primary, BATCHES[0], "Primary decrease")
+    plate1_up = names(primary, BATCHES[0], "Primary increase")
+    plate2_down = names(primary, BATCHES[1], "Primary decrease")
+    plate2_up = names(primary, BATCHES[1], "Primary increase")
 
     med = readout_stats.pivot_table(index="metric", columns="batch", values="median", aggfunc="first")
-    ch2_shift = (med.loc["ch2_intensity", "UHYG_20260622_2"] / med.loc["ch2_intensity", "UHYG_20260622_1"] - 1) * 100
-    ch4_shift = (med.loc["ch4_intensity", "UHYG_20260622_2"] / med.loc["ch4_intensity", "UHYG_20260622_1"] - 1) * 100
-    cell_shift = (med.loc["cell_count", "UHYG_20260622_2"] / med.loc["cell_count", "UHYG_20260622_1"] - 1) * 100
+    ch2_shift = (med.loc["ch2_intensity", BATCHES[1]] / med.loc["ch2_intensity", BATCHES[0]] - 1) * 100
+    ch4_shift = (med.loc["ch4_intensity", BATCHES[1]] / med.loc["ch4_intensity", BATCHES[0]] - 1) * 100
+    cell_shift = (med.loc["cell_count", BATCHES[1]] / med.loc["cell_count", BATCHES[0]] - 1) * 100
+    positive_controls = controls[controls["well_type"].eq("pos")].copy()
+    small_molecule_benchmarks = effects[effects["condition_2"].eq("Small molecule")].copy()
 
     rows = [
         {
@@ -165,9 +176,9 @@ def hit_calling_conclusions(primary, watchlist, controls, readout_stats):
         },
         {
             "section": "Assay controls",
-            "conclusion": "BAM15 and MK8722 support assay responsiveness; PSMC3 is not stable across plates",
-            "evidence": "BAM15 decreases TMRM/cell on both plates; MK8722 increases TMRM/cell on both plates; PSMC3 changes direction between plates.",
-            "recommended_action": "Do not use PSMC3 alone as directional hit-calling anchor for this batch.",
+            "conclusion": "Positive controls and small-molecule benchmarks provide assay context",
+            "evidence": f"Positive siRNA controls: {summarize_effects(positive_controls)}. Small-molecule benchmarks: {summarize_effects(small_molecule_benchmarks)}.",
+            "recommended_action": "Use these controls as assay context; keep primary hit calls restricted to same-plate NTC-normalized test siRNA effects.",
         },
         {
             "section": "QC gate",
@@ -230,7 +241,7 @@ def figure_sections():
 
 
 def write_readme():
-    readme = """# UHYG 20260622 HepG2 TMRM Hit Calling
+    readme = f"""# {REPORT_TITLE}
 
 Open `hit_calling_report.html` first. This is the colleague-facing report for hit calling.
 
@@ -265,7 +276,7 @@ def write_html(primary, watchlist, controls, conclusions, readout_key, plate_shi
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<title>UHYG 20260622 HepG2 TMRM Hit Calling</title>
+<title>{html.escape(REPORT_TITLE)}</title>
 <style>
 :root {{ --ink:#17202a; --muted:#5f6c7b; --line:#d8dee9; --bg:#f5f7fa; --panel:#fff; --brand:#145374; --down:#fff1f0; --up:#edf7ed; --watch:#fff8e6; }}
 body {{ margin:0; font-family:"Aptos","Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }}
@@ -292,7 +303,7 @@ code {{ background:#eef2f7; padding:2px 5px; border-radius:4px; }}
 </head>
 <body>
 <header>
-<h1>UHYG 20260622 HepG2 TMRM Hit Calling Report</h1>
+<h1>{html.escape(REPORT_TITLE)} Report</h1>
 <p>Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}. Purpose: call and prioritize hits from the two-plate TMRM screen; QC is used only as the data-readiness gate.</p>
 </header>
 <main>
@@ -376,12 +387,32 @@ code {{ background:#eef2f7; padding:2px 5px; border-radius:4px; }}
     REPORT.write_text(html_doc)
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Render TMRM hit-calling outputs from a QC directory.")
+    parser.add_argument("--qc-dir", default=str(QC_DIR), help="Layout-aware QC directory")
+    parser.add_argument("--out-dir", default=str(OUT_DIR), help="Hit-calling output directory")
+    parser.add_argument("--batch1", default=BATCHES[0], help="Batch name for Plate1")
+    parser.add_argument("--batch2", default=BATCHES[1], help="Batch name for Plate2")
+    parser.add_argument("--title", default=REPORT_TITLE, help="Report title")
+    return parser.parse_args()
+
+
+def configure(args):
+    global QC_DIR, OUT_DIR, REPORT, REPORT_TITLE, BATCHES
+    QC_DIR = Path(args.qc_dir)
+    OUT_DIR = Path(args.out_dir)
+    REPORT = OUT_DIR / "hit_calling_report.html"
+    REPORT_TITLE = args.title
+    BATCHES = [args.batch1, args.batch2]
+
+
 def main():
+    configure(parse_args())
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     test, controls, effects, readout_stats, plate_shift, _ = load_inputs()
     calls, primary, watchlist, control_summary = build_hit_tables(test, controls)
     readout_key = key_readout_stats(readout_stats)
-    conclusions = hit_calling_conclusions(primary, watchlist, control_summary, readout_key)
+    conclusions = hit_calling_conclusions(primary, watchlist, control_summary, readout_key, effects)
     write_tables(calls, primary, watchlist, control_summary, conclusions, readout_key)
     copy_companion_files()
     write_readme()

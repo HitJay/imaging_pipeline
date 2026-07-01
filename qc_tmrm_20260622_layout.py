@@ -1,3 +1,4 @@
+import argparse
 import re
 from pathlib import Path
 
@@ -10,6 +11,7 @@ BASE = Path("/NNRCC_Image/processed_data/UHYG")
 RAW_BASE = Path("/NNRCC_Image/raw_images/UHYG")
 LAYOUT_FILE = RAW_BASE / "UHYG_20260622_1" / "Analysis_Platemap_TMRM_EE_Batch7.xlsx"
 OUT = BASE / "20260622-HepG2_QC"
+REPORT_TITLE = "UHYG 20260622 HepG2 Layout-Aware QC"
 
 BATCH_TO_SHEET = {
     "UHYG_20260622_1": "Plate1",
@@ -323,6 +325,15 @@ def top_effects(effect_stats, batch, direction, n=4):
     return ", ".join(f"{row.condition_1} ({row[col]:+.1f}%)" for _, row in ranked.iterrows())
 
 
+def effect_summary(effect_stats, batch, selector):
+    col = f"{PRIMARY_METRIC}_pct_vs_ntc"
+    subset = effect_stats[effect_stats["batch"].eq(batch) & selector(effect_stats)].copy()
+    if subset.empty:
+        return "none"
+    subset = subset.sort_values(["condition_2", "condition_1"])
+    return ", ".join(f"{row.condition_1} ({row[col]:+.1f}%)" for _, row in subset.iterrows())
+
+
 def save_qc_conclusions(effect_stats, field_stats):
     batches = list(BATCH_TO_SHEET)
     ch2_shift = (metric_median(field_stats, batches[1], "ch2_intensity") / metric_median(field_stats, batches[0], "ch2_intensity") - 1) * 100
@@ -344,9 +355,9 @@ def save_qc_conclusions(effect_stats, field_stats):
         },
         {
             "topic": "Positive controls",
-            "conclusion": "PASS with one control caveat",
-            "evidence": f"BAM15 TMRM/cell: Plate1 {effect_value(effect_stats, batches[0], 'BAM15_10uM'):+.1f}%, Plate2 {effect_value(effect_stats, batches[1], 'BAM15_10uM'):+.1f}%; MK8722: Plate1 {effect_value(effect_stats, batches[0], 'MK8722_100uM'):+.1f}%, Plate2 {effect_value(effect_stats, batches[1], 'MK8722_100uM'):+.1f}%; PSMC3 is inconsistent across plates.",
-            "action": "BAM15 and MK8722 support assay responsiveness; flag PSMC3 for review before using it as a directional benchmark.",
+            "conclusion": "Control and benchmark effects summarized",
+            "evidence": f"Positive siRNA controls - Plate1: {effect_summary(effect_stats, batches[0], lambda df: df['well_type'].eq('pos'))}; Plate2: {effect_summary(effect_stats, batches[1], lambda df: df['well_type'].eq('pos'))}. Small-molecule benchmarks - Plate1: {effect_summary(effect_stats, batches[0], lambda df: df['condition_2'].eq('Small molecule'))}; Plate2: {effect_summary(effect_stats, batches[1], lambda df: df['condition_2'].eq('Small molecule'))}.",
+            "action": "Use positive siRNA controls and small-molecule benchmarks as assay context; keep hit calls based on same-plate NTC-normalized test siRNA effects.",
         },
         {
             "topic": "Test siRNA decreases",
@@ -356,7 +367,7 @@ def save_qc_conclusions(effect_stats, field_stats):
         },
         {
             "topic": "Test siRNA increases",
-            "conclusion": "ADCY9 and GTF3A are strongest upward candidates",
+            "conclusion": "Strongest upward candidates identified",
             "evidence": f"Plate1: {top_effects(effect_stats, batches[0], 'up', 3)}; Plate2: {top_effects(effect_stats, batches[1], 'up', 3)}.",
             "action": "Consider these as candidate TMRM-enhancing effects; validate against morphology and cell-count context.",
         },
@@ -366,7 +377,7 @@ def save_qc_conclusions(effect_stats, field_stats):
 
 
 def write_report(layout, field_data, well_data, effect_stats, conclusions, field_stats):
-    report = ["# UHYG 20260622 HepG2 Layout-Aware QC", ""]
+    report = [f"# {REPORT_TITLE}", ""]
     report.append("## QC Conclusions")
     report.append(conclusions.to_markdown(index=False))
     report.append("")
@@ -428,7 +439,33 @@ def write_report(layout, field_data, well_data, effect_stats, conclusions, field
     (OUT / "layout_qc_report.md").write_text("\n".join(report) + "\n")
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Generate layout-aware TMRM QC outputs.")
+    parser.add_argument("--base", default=str(BASE), help="Processed data base directory")
+    parser.add_argument("--raw-base", default=str(RAW_BASE), help="Raw backup base directory")
+    parser.add_argument("--layout-file", default=str(LAYOUT_FILE), help="Layout Excel file with Plate1/Plate2 sheets")
+    parser.add_argument("--out", default=str(OUT), help="QC output directory")
+    parser.add_argument("--batch1", default="UHYG_20260622_1", help="Processed/raw batch name for Plate1")
+    parser.add_argument("--batch2", default="UHYG_20260622_2", help="Processed/raw batch name for Plate2")
+    parser.add_argument("--title", default=REPORT_TITLE, help="Report title")
+    return parser.parse_args()
+
+
+def configure(args):
+    global BASE, RAW_BASE, LAYOUT_FILE, OUT, BATCH_TO_SHEET, REPORT_TITLE
+    BASE = Path(args.base)
+    RAW_BASE = Path(args.raw_base)
+    LAYOUT_FILE = Path(args.layout_file)
+    OUT = Path(args.out)
+    BATCH_TO_SHEET = {
+        args.batch1: "Plate1",
+        args.batch2: "Plate2",
+    }
+    REPORT_TITLE = args.title
+
+
 def main():
+    configure(parse_args())
     OUT.mkdir(parents=True, exist_ok=True)
     layout = load_layout()
     readout = load_readouts()
